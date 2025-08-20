@@ -8,13 +8,14 @@ Uygulama **istatistiksel yöntemler (ETS, ARIMA)** ve **makine öğrenmesi (Grad
 ## 🚀 Kullanıcı Perspektifi (👤)
 
 Bu uygulama size şunları sağlar:  
+
 - **Günlük satış kazançlarını** (gerçek veriler) **mavi çizgi** ile görebilirsiniz.  
 - Geleceğe yönelik tahminler **aylık** yapılır (her ayın 1. günü için).  
 - Tahminlerin belirsizliği **box-plot tarzı siyah kutular** ile gösterilir (alt-üst tahmin aralığı).  
 - Açılan pencerede sizden:  
-  - **Başlangıç tarihi**  
-  - **Bitiş tarihi**  
-  - **Tahmin son tarihi**  
+  - **Başlangıç tarihi**,  
+  - **Bitiş tarihi**,  
+  - **Tahmin son tarihi**,  
   - **Hata oranı (alpha)** istenir.  
 - Çıktılar tek sayfada **3 ayrı tablo** halinde gelir:  
   1. ETS (Exponential Smoothing)  
@@ -44,7 +45,7 @@ Bu uygulama üç metodolojik yaklaşımı kıyaslar:
    - Tahmin dağılımları için kuantil regresyon (%5–%95 aralığı).  
    - Avantaj: Doğrusal olmayan ilişkileri yakalar, esnek.  
 
-### Tahmin Aralıkları (Prediction Intervals)
+### 📌 Tahmin Aralıkları (Prediction Intervals)
 - **Mavi çizgi** → gerçek satış kazançları  
 - **Siyah kutular (boxplot)** → tahmin aralığı (%5 – %95)  
 - **Orta çizgi** → medyan tahmin  
@@ -53,7 +54,7 @@ Bu uygulama üç metodolojik yaklaşımı kıyaslar:
 
 ## 👨‍💻 Yazılımcı Perspektifi (⚙️)
 
-## 📂 Proje Yapısı
+### 📂 Proje Yapısı
 ```plaintext
 time_series_analysis/
 │── data/
@@ -62,14 +63,16 @@ time_series_analysis/
 │── README.md
 
 
+
 ### 🔧 Kurulum
-```bash
 # Gerekli paketler
 pip install pandas matplotlib statsmodels scikit-learn pmdarima
 
 
+
 ▶️ Çalıştırma
 python app.py
+
 
 📊 Çalışma Mantığı
 Veri Yükleme: sales_data.csv içinden günlük satış kazancı hesaplanır.
