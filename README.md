@@ -53,10 +53,11 @@ Bu uygulama üç metodolojik yaklaşımı kıyaslar:
 
 ## 👨‍💻 Yazılımcı Perspektifi (⚙️)
 
-### 📂 Proje Yapısı
+## 📂 Proje Yapısı
+```plaintext
 time_series_analysis/
 │── data/
-│ └── sales_data.csv
+│   └── sales_data.csv
 │── app.py
 │── README.md
 
