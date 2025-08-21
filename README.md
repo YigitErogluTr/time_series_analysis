@@ -1,103 +1,124 @@
-# 📘 Time Series Forecasting App
+# 📊 Zaman Serisi Satış Analizi ve Aylık Tahmin Aracı
 
-Bu proje, **satış verilerinden** günlük ve aylık tahminler üretmek için geliştirilmiş bir zaman serisi analiz uygulamasıdır.  
-Uygulama **istatistiksel yöntemler (ETS, ARIMA)** ve **makine öğrenmesi (Gradient Boosting Quantile Regression)** tekniklerini karşılaştırmalı olarak kullanır.  
+Bu proje, günlük satış verilerinden **SARIMA**, **ETS (Holt-Winters)** ve **Kuantil Gradient Boosting (ML)** yöntemleriyle **ay başlarında (MS)** özetlenen aylık tahminler üretir.  
 
----
-
-## 🚀 Kullanıcı Perspektifi (👤)
-
-Bu uygulama size şunları sağlar:  
-
-- **Günlük satış kazançlarını** (gerçek veriler) **mavi çizgi** ile görebilirsiniz.  
-- Geleceğe yönelik tahminler **aylık** yapılır (her ayın 1. günü için).  
-- Tahminlerin belirsizliği **box-plot tarzı siyah kutular** ile gösterilir (alt-üst tahmin aralığı).  
-- Açılan pencerede sizden:  
-  - **Başlangıç tarihi**,  
-  - **Bitiş tarihi**,  
-  - **Tahmin son tarihi**,  
-  - **Hata oranı (alpha)** istenir.  
-- Çıktılar tek sayfada **3 ayrı tablo** halinde gelir:  
-  1. ETS (Exponential Smoothing)  
-  2. ARIMA  
-  3. Makine Öğrenmesi (Gradient Boosting)  
-
-Her tablonun altında, **istatistikçi yorumları** sade bir dille yer alır.  
+Küçük bir **Tkinter arayüzü** ile tarih aralığı ve parametre girişi yapılır, grafikler ve tablolar üretilir, raporlar **PDF** ve **Excel** olarak kaydedilir.
 
 ---
 
-## 📊 İstatistikçi Perspektifi (📈)
+## 🚀 Özellikler
 
-Bu uygulama üç metodolojik yaklaşımı kıyaslar:  
+- **Veri okuma (Excel/CSV)**
+  - `order_date` (tarih) ve `doc_totals` (sayısal) sütunlarını kullanır  
+  - Türkçe sayı biçimi desteklenir (ondalık `,`, binlik `.`)  
+  - Boş/bozuk satırları temizler  
 
-1. **ETS (Exponential Smoothing – Holt-Winters Additive)**  
-   - Trend + sezonsallık + seviye parametreleri optimize edilir.  
-   - Güven aralıkları bootstrap residual simülasyonlarıyla hesaplanır.  
-   - Avantaj: Basit, yorumlanabilir, kısa vadede iyi performans.  
+- **Aylık özet / çizim**
+  - Gerçek günlük seri
+  - Ay başlarında **box-plot (Lower, Q25, Median, Q75, Upper)**
+  - 3 farklı modelin medyan tahmin çizgileri
 
-2. **ARIMA (AutoRegressive Integrated Moving Average)**  
-   - Otokorelasyon yapısını modelleyerek geleceği tahmin eder.  
-   - Parametre seçimi otomatik yapılır (`p,d,q`).  
-   - Avantaj: İstatistiksel olarak güçlü, uzun geçmiş veride sağlam.  
+- **Raporlama**
+  - `forecast_report.pdf`
+    - Sayfa 1: 3 modelin grafik panelleri  
+    - Sayfa 2: 3 modelin aylık tabloları + yorumlar  
+  - `monthly_forecast_tables.xlsx`  
+    - SARIMA / ETS / ML için ayrı sayfalar  
 
-3. **Makine Öğrenmesi (Gradient Boosting Quantile Regression)**  
-   - Özellik mühendisliği (lag, rolling mean, ay, gün vb.) ile öğrenir.  
-   - Tahmin dağılımları için kuantil regresyon (%5–%95 aralığı).  
-   - Avantaj: Doğrusal olmayan ilişkileri yakalar, esnek.  
-
-### 📌 Tahmin Aralıkları (Prediction Intervals)
-- **Mavi çizgi** → gerçek satış kazançları  
-- **Siyah kutular (boxplot)** → tahmin aralığı (%5 – %95)  
-- **Orta çizgi** → medyan tahmin  
+- **Parametre girişi (Popup)**
+  - Gerçek veri başlangıç/bitiş tarihi  
+  - Tahmin bitiş tarihi  
+  - Güven düzeyi `alpha` (örn. 0.05 ⇒ %95)  
 
 ---
 
-## 👨‍💻 Yazılımcı Perspektifi (⚙️)
+## ⚙️ Sistem Gereksinimleri
 
-### 📂 Proje Yapısı
-```plaintext
+- **Python**: 3.9 – 3.13  
+- **Kütüphaneler**:  
+  `pandas`, `numpy`, `matplotlib`, `statsmodels`,  
+  `scikit-learn`, `scipy`, `openpyxl`, `xlsxwriter`  
+- **Tkinter**: Python ile gelir (Linux için: `sudo apt-get install python3-tk`)
+
+📦 Öneri (sanal ortam):
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -U pip
+pip install pandas numpy matplotlib statsmodels scikit-learn scipy openpyxl xlsxwriter
+
+📂 Proje Yapısı
 time_series_analysis/
-│── data/
-│   └── sales_data.csv
-│── app.py
-│── README.md
+├─ app.py                 # Ana uygulama
+├─ data/
+│  └─ sales.data.xlsx     # Örnek veri
+├─ forecast_report.pdf    # Çıktı PDF
+└─ monthly_forecast_tables.xlsx  # Çıktı Excel
 
+📑 Veri Formatı
+| order\_date | doc\_totals |
+| ----------- | ----------- |
+| 2024-08-21  | 458.76      |
+| 2024-08-21  | 5.875,53    |
+| 2024-08-22  | 12.340      |
+| 2024-08-23  | 987,5       |
 
-
-### 🔧 Kurulum
-# Gerekli paketler
-pip install pandas matplotlib statsmodels scikit-learn pmdarima
-
-
+Aynı güne ait satırlar toplanır → günlük seri oluşturulur
+Eksik günler 0 ile doldurulur
 
 ▶️ Çalıştırma
+Windows (PowerShell)
+python .\app.py
+
+macOS/Linux (Terminal)
 python app.py
 
+Adımlar:
 
-📊 Çalışma Mantığı
-Veri Yükleme: sales_data.csv içinden günlük satış kazancı hesaplanır.
-Kullanıcı Girdileri: Başlangıç tarihi, bitiş tarihi, tahmin son tarihi ve alpha (güven aralığı) popup ile alınır.
+Uygulama veriyi okur (CSV_PATH içinde tanımlı dosyadan).
+Parametre penceresi açılır (başlangıç/bitiş, forecast end, alpha).
+Modeller çalışır, grafik ve tablolar oluşturulur.
+Çıktılar proje klasörüne kaydedilir:
+forecast_report.pdf
+monthly_forecast_tables.xlsx
 
-Modeller:
-ETS (statsmodels.tsa.holtwinters.ExponentialSmoothing)
-ARIMA (pmdarima.auto_arima)
-ML (sklearn.ensemble.GradientBoostingRegressor)
-Tahmin: Her ayın 1. günü için tahmin yapılır.
+📌 Dosya yolunu kendine göre güncelle:
+CSV_PATH = r"C:\Users\user\Desktop\time_series_analysis\data\sales.data.xlsx"
 
-Çizim:
-Gerçek veriler (mavi çizgi)
-Tahmin medyanı (siyah çizgi)
-Tahmin aralıkları (siyah box-plot kutuları)
-Yorum: Her tablonun altında otomatik istatistiksel yorumlar oluşturulur.
+📊 Üretilen Çıktılar
 
-📷 Örnek Çıktı
+forecast_report.pdf
+Sayfa 1: SARIMA, ETS, ML grafik panelleri
+Sayfa 2: 3 modelin tabloları + otomatik yorum
+monthly_forecast_tables.xlsx
+3 sayfa: SARIMA, ETS, ML
+Sütunlar: Date, Lower, Q25, Median, Q75, Upper
 
-Üstte: Günlük gerçek satışlar (mavi çizgi)
-Ortada: ETS, ARIMA ve ML tahminleri (siyah kutular + çizgi)
-Altta: İstatistiksel yorumlar (okuması kolaylaştırılmıştır)
+🔬 Modeller
 
-🎯 Kullanım Senaryosu
+SARIMA (1,1,1)(1,1,1)_7
+Haftalık sezonsallık içerir
+ETS (Holt-Winters, add-add, period=7)
+Katkısal trend + katkısal sezonsallık
+ML (Quantile Gradient Boosting)
+Gecikme, hareketli ort/std, DOW, DOM, hafta, ay özellikleri
 
-Satış planlama → gelecek aylardaki olası satış aralığını görmek.
-Risk analizi → belirsizlikleri dikkate alarak stok yönetimi.
-Performans takibi → farklı yöntemlerin tahmin başarısını kıyaslama.
+📝 Son Kullanıcılar İçin Notlar
+Veri dosyanızı Excel/CSV olarak hazırlayın (order_date, doc_totals sütunları zorunlu).
+Açılan pencerede tarihleri ve alpha değerini girin.
+Çıktılar aynı klasöre kaydedilir ve açılabilir.
+
+İpuçları:
+
+Eğer "Tahmin bitiş tarihi son veriden ileri olmalı" hatası alırsanız → daha ileri bir tarih seçin.
+Median değeri günlük iş planı için en güvenilir tahmindir.
+Lower–Upper aralığı risk analizinde faydalıdır (stok planlama, nakit akışı).
+
+📄 Lisans
+
+Kurumsal iç kullanım için tasarlanmıştır.
+Haricî dağıtım yapacaksanız uygun bir lisans dosyası ekleyin.
