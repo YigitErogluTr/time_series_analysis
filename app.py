@@ -19,7 +19,7 @@ from scipy.stats import norm
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-CSV_PATH = r"C:\Users\user\Desktop\time_series_analysis\data\sales_data.csv"
+CSV_PATH = r"C:\Users\user\Desktop\time_series_analysis\data\sales.data.xlsx"
 
 # ---------------------- POPUP FORM ----------------------
 def ask_params():
@@ -66,16 +66,60 @@ def ask_params():
 
 # ---------------------- VERİ & ARAÇLAR ----------------------
 def load_daily_profit(path: str):
-    df = pd.read_csv(path, parse_dates=["order_date"])
-    df["profit"] = df["sales_qty"] * (df["unit_price"] - df["unit_cost"])
-    daily = (df.groupby("order_date", as_index=False)["profit"]
-               .sum().sort_values("order_date"))
+    import os
+    ext = os.path.splitext(path)[1].lower()
+
+    # Hem CSV hem Excel'i destekle; Türkçe sayı formatı için decimal=',' kullan
+    if ext in [".xlsx", ".xls"]:
+        df = pd.read_excel(
+            path,
+            engine="openpyxl",
+            parse_dates=["order_date"],
+            decimal=",",          # 8,09 gibi değerleri doğru okur
+        )
+    else:
+        # CSV ise; encoding fallback ve Türkçe ondalık desteği
+        try:
+            df = pd.read_csv(path, parse_dates=["order_date"], encoding="utf-8", decimal=",")
+        except UnicodeDecodeError:
+            df = pd.read_csv(path, parse_dates=["order_date"], encoding="cp1254", decimal=",")
+
+    # Kolonları güvenli sayıya çevir
+    for col in ["sales_amount"]:
+        if col in df.columns:
+            # olası binlik ayraçlarını (.) temizle, ondalık virgül zaten decimal=',' ile alınır
+            if df[col].dtype == object:
+                df[col] = (
+                    df[col].astype(str)
+                           .str.replace(".", "", regex=False)   # 1.234 → 1234
+                           .str.replace(" ", "", regex=False)
+                )
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    # PROFIT hesaplama: eldeki alanlara göre akıllı seçim
+    # 1) sales_amount varsa onu "kazanç/ciro" olarak kullan
+
+    if "doc_totals" in df.columns and df["doc_totals"].notna().any():
+        df["profit"] = df["doc_totals"]
+
+
+    # Günlük toplama
+    daily = (
+        df.groupby("order_date", as_index=False)["profit"]
+          .sum()
+          .sort_values("order_date")
+    )
+
+    # Eksik günleri 0 ile doldur
     full_idx = pd.date_range(daily["order_date"].min(), daily["order_date"].max(), freq="D")
-    y = (daily.set_index("order_date")
-              .reindex(full_idx)
-              .fillna(0.0)
-              .rename_axis("order_date")["profit"])
+    y = (
+        daily.set_index("order_date")
+             .reindex(full_idx)
+             .fillna(0.0)
+             .rename_axis("order_date")["profit"]
+    )
     return y
+
 
 def month_start_range(after_date: pd.Timestamp, until_date: pd.Timestamp):
     # after_date'ten SONRAKİ ayın 1'i ile başlar
